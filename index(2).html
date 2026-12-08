@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ম্যাজিক লণ্ঠন প্রুফ</title>
+<meta name="claude:search" content="ম্যাজিক লণ্ঠন প্রুফ, একটি বাংলা হাউজ স্টাইল বানান পরীক্ষক। লেখা পেস্ট করলে বা Word ফাইল দিলে নিজের তৈরি তালিকা অনুযায়ী ভুল বানান চিহ্নিত করে পাশে সঠিক বানান দেখায়। A Bangla house-style spell checker.">
+<style>
+:root{--bg:#faf8f4;--card:#fff;--ink:#1d1b18;--mut:#6b655c;--line:#ddd6ca;--acc:#0f6b5c;--bad:#ffe0dc;--badink:#a11d12;--good:#0f6b3a}
+@media (prefers-color-scheme:dark){:root{--bg:#151412;--card:#1f1d1a;--ink:#eee9e0;--mut:#a59e93;--line:#3a362f;--acc:#4fc0a9;--bad:#4a201c;--badink:#ffb4aa;--good:#7fd8a4}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 "Noto Sans Bengali",system-ui,sans-serif;padding:16px;max-width:760px;margin-inline:auto}
+h1{font-size:1.35rem;margin:4px 0}h2{font-size:1.05rem;margin:22px 0 6px}p{color:var(--mut);margin:4px 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<img src="logo.png" alt="ম্যাজিক লণ্ঠনের লোগো" style="display:block;max-height:96px;max-width:100%;margin:0 auto 8px" onerror="this.remove()">
+<h1 style="text-align:center">ম্যাজিক লণ্ঠন প্রুফ</h1>
+<p aria-hidden="true">&nbsp;</p>
+
+<style>
+textarea,#out{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);padding:12px;font:inherit}
+button{font:inherit;border:1px solid var(--acc);background:transparent;color:var(--acc);border-radius:8px;padding:6px 14px;cursor:pointer}
+button.main{background:var(--acc);color:var(--bg)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
+</style>
+<h2>১. আপনার লেখা</h2>
+<textarea id="text" rows="8" placeholder="এখানে লেখা পেস্ট করুন…"></textarea>
+<div class="row"><label>অথবা ফাইল (.docx / .txt): <input type="file" id="file" accept=".docx,.txt"></label></div>
+<div class="row"><label><input type="checkbox" id="suffix" checked> বিভক্তিসহ শব্দও ধরুন (যেমন: বাড়ীর, পাখীদের)</label></div>
+<div class="row"><label><input type="checkbox" id="usedict" checked> অভিধান অনুযায়ীও পরীক্ষা করুন</label></div>
+<div class="row"><button class="main" id="run">পরীক্ষা করুন</button></div>
+
+<style>
+#out{white-space:pre-wrap;overflow-wrap:anywhere;min-height:80px}
+mark{background:var(--bad);color:var(--badink);border-radius:4px;padding:0 2px}
+mark.dic{background:transparent;color:inherit;border-bottom:3px solid #e08a1e}
+.fix{color:var(--good);font-weight:600}
+</style>
+<h2>২. ফলাফল</h2>
+<p id="count" role="status"></p>
+<div id="out"></div>
+<p>“সংশোধিত লেখা”-য় শুধু হাউজ স্টাইলের বদল বসে; অভিধানের পরামর্শ নিজে দেখে ঠিক করুন।</p>
+<div class="row"><button id="copyMarked">চিহ্নিত লেখা কপি</button><button id="copyFixed">সংশোধিত লেখা কপি</button></div>
+
+<h2>৩. হাউজ স্টাইলের বানান-তালিকা</h2>
+<p>প্রতি লাইনে শুধু <b>সঠিক বানান</b> লিখুন। নিচের শব্দগুলো <b>নমুনা</b>।</p>
+<p>একেবারে আলাদা ভুলের জন্য: <b>ভুল = সঠিক</b>।</p>
+<p>কোনো শুদ্ধ শব্দ ভুল করে চিহ্নিত হলে সেটি তালিকায় আলাদা লাইনে লিখে সেভ করুন।</p>
+<textarea id="rules" rows="10">সরকারি
+ইংরেজি
+ধরন
+পাখি
+কাহিনি
+বাড়ি
+শ্রেণি
+জিনিস</textarea>
+<div class="row"><button class="main" id="save">সেভ করুন</button><a id="shareLink" href="https://github.com/fahimfaisal78913-dotcom/Magic-Lanthon-Proof/edit/main/rules.txt" target="_blank" rel="noopener" style="color:var(--acc)">সবার জন্য আপডেট (GitHub)</a></div>
+<p>“সবার জন্য আপডেট” চাপলে তালিকা কপি হয়। GitHub-এ পুরোনো লেখা সব মুছে পেস্ট করে Commit করুন।</p>
+<div class="row"><button id="copyRules">তালিকা কপি</button><button id="saveRules">rules.txt ডাউনলোড</button><label>তালিকা ফাইল খুলুন: <input type="file" id="loadRules" accept=".txt,.csv,.tsv"></label><span id="msg" role="status"></span></div>
+<p id="source">তালিকাটি এই ব্রাউজারে সেভ থাকে। আলাদা ব্যাকআপ রাখুন।</p>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script>
+// ENGINE
+const norm = s => s.normalize('NFC');
+const isWord = c => !!c && /[\p{L}\p{M}\p{N}‌‍]/u.test(c);
+const SUF = ['গুলোর','গুলো','গুলির','গুলি','দের','দেরকে','য়ের','য়ে','য়','টির','টি','টার','টা','খানা','খানি','েরা','ের','ে','তে','র','রা','কে','ই','ও'].map(norm).sort((a,b)=>b.length-a.length);
+function suffixOk(rest, depth=0){
+  if(!rest) return true;
+  if(depth>=4) return false;
+  return SUF.some(x => rest.startsWith(x) && suffixOk(rest.slice(x.length), depth+1));
+}
+// spellings that sound or look alike collapse to one key
+function key(w){
+  return norm(w)
+    .replace(/[‌‍ঁ]/g,'')
+    .replace(/[ডঢ]়/g,'র')
+    .replace(/(?<!্)য(?!়)/g,'জ')
+    .replace(/ী/g,'ি').replace(/ূ/g,'ু').replace(/ঈ/g,'ই').replace(/ঊ/g,'উ')
+    .replace(/ণ/g,'ন').replace(/[শষ]/g,'স').replace(/ৎ/g,'ত')
+    .replace(/ঙ্(?=[কখগঘ])/g,'ং').replace(/ঙ/g,'ং')
+    .replace(/র্(.)্\1/g,'র্$1');
+}
+function parseRules(src){
+  const wrong = new Map(), ok = new Set(), keys = new Map(), correct = [];
+  for(const raw of norm(src).split('\n')){
+    const line = raw.trim(); if(!line) continue;
+    if(line.startsWith('-')) continue; // old exemption lines no longer apply
+    const p = line.split(/\t|=|→/).map(x=>x.trim()).filter(Boolean);
+    if(p.length>1){ if(p[0]!==p[1]) wrong.set(p[0], p[1]); correct.push(p[1]); }
+    else if(p.length) correct.push(p[0]);
+  }
+  for(const w of correct){
+    ok.add(w);
+    const k = key(w);
+    if(!keys.has(k)) keys.set(k, new Set());
+    keys.get(k).add(w);
+  }
+  // multi-word or hyphenated entries are matched as written
+  const phrases = [...new Set([...wrong.keys(), ...ok])].filter(w=>[...w].some(c=>!isWord(c))).sort((x,y)=>y.length-x.length);
+  return {wrong, ok, keys, phrases};
+}
+function judge(word, r, useSuffix){
+  const splits = [[word,'']];
+  if(useSuffix) for(let i=word.length-1;i>0;i--) if(suffixOk(word.slice(i))) splits.push([word.slice(0,i), word.slice(i)]);
+  for(const [s] of splits) if(r.ok.has(s) && !r.wrong.has(s)) return 'ok';
+  for(const [s,t] of splits) if(r.wrong.has(s)) return {stem:s, fix:r.wrong.get(s)+t};
+  for(const [s,t] of splits){
+    const set = r.keys.get(key(s));
+    if(set) return {stem:s, fix:[...set].map(w=>w+t).join('/')};
+  }
+  return null;
+}
+function check(text, r, useSuffix, dict){
+  text = norm(text);
+  const parts = []; let last = 0, i = 0;
+  while(i < text.length){
+    if(!isWord(text[i]) || isWord(text[i-1])){ i++; continue; }
+    let end = i, hit = null;
+    const ph = r.phrases.find(w => text.startsWith(w,i) && !isWord(text[i+w.length]));
+    if(ph){ end = i+ph.length; if(r.wrong.has(ph)) hit = {stem:ph, fix:r.wrong.get(ph)}; }
+    else {
+      while(isWord(text[end])) end++;
+      const word = text.slice(i,end);
+      hit = judge(word, r, useSuffix);
+      if(hit==='ok') hit = null;
+      else if(!hit && dict){
+        const bare = word.replace(/[\u200C\u200D]/g,'');
+        // Bangla letters only: skip English words and numbers
+        if(/^[\u0981-\u09DF\u09F0\u09F1]{2,}$/.test(bare) && !dict.has(bare)) hit = {stem:word, fix:dict.suggest(bare), dic:true};
+      }
+    }
+    if(hit){
+      parts.push({t:text.slice(last,i)});
+      parts.push({bad:text.slice(i,end), fix:hit.fix, stem:hit.stem, dic:hit.dic});
+      last = end;
+    }
+    i = end;
+  }
+  parts.push({t:text.slice(last)});
+  return parts;
+}
+// DICTIONARY: lazy affix stripping, so phones need not expand millions of forms
+function makeDict(aff, dic){
+  const words = new Map(), banned = new Set(), sfx = new Map(), pfx = new Map();
+  for(const line of norm(dic).split('\n').slice(1)){
+    let [w, f=''] = line.trim().split('/');
+    if(!w) continue;
+    if(w[0]==='*'){ banned.add(w.slice(1)); continue; }
+    words.set(w, (words.get(w)||'') + f);
+  }
+  for(const line of norm(aff).split('\n')){
+    const p = line.trim().split(/\s+/);
+    if((p[0]!=='SFX' && p[0]!=='PFX') || p[2]==='Y' || p[2]==='N' || p.length<4) continue;
+    const end = p[0]==='SFX';
+    let [add, cont=''] = p[3].split('/'); if(add==='0') add='';
+    let cond = null; const c = (p[4]||'.').replace(/\$/g,'');
+    if(c!=='.') try{ cond = new RegExp(end ? '(?:'+c+')$' : '^(?:'+c+')'); }catch(e){}
+    const m = end ? sfx : pfx;
+    if(!m.has(add)) m.set(add, []);
+    m.get(add).push({flag:p[1], strip:p[2]==='0'?'':p[2], cont, cond});
+  }
+  const flagged = (w,f) => (words.get(w)||'').includes(f);
+  function suffixed(w, need, pre, depth){
+    for(let i=1;i<=w.length;i++){
+      for(const r of sfx.get(w.slice(i))||[]){
+        if(need && !r.cont.includes(need)) continue;
+        const s = w.slice(0,i)+r.strip;
+        if(r.cond && !r.cond.test(s)) continue;
+        if(flagged(s,r.flag) && (!pre || flagged(s,pre))) return true;
+        if(depth<1 && suffixed(s, r.flag, pre, depth+1)) return true;
+      }
+    }
+    return false;
+  }
+  function exact(w){
+    if(words.has(w) || suffixed(w,'','',0)) return true;
+    for(let i=1;i<w.length;i++){
+      for(const r of pfx.get(w.slice(0,i))||[]){
+        const s = r.strip+w.slice(i);
+        if(r.cond && !r.cond.test(s)) continue;
+        if(flagged(s,r.flag) || suffixed(s,'',r.flag,0)) return true;
+      }
+    }
+    return false;
+  }
+  const EXTRA = ['গুলো','গুলোর','গুলোকে','গুলি','টি','টা','দের','ের','র','কে','রা','ও','ই','ব','বে'].map(norm);
+  // common verb forms the word list lacks
+  for(const v of ['নিয়ে','দিয়ে','গিয়ে','খেয়ে','পেয়ে','চেয়ে','হয়ে','এসে','গে'])
+    for(const e of ['','ছে','ছি','ছেন','ছো','ছিস','ছিল','ছিলেন','ছিলাম','ছিলে']) if(v!=='গে'||e) words.set(norm(v+e), words.get(norm(v+e))||'');
+  words.set(norm('সবসময়'), '');
+  const has = w => !banned.has(w) && (exact(w) || EXTRA.some(x => w.length-x.length>=2 && w.endsWith(x) && !banned.has(w.slice(0,-x.length)) && exact(w.slice(0,-x.length))));
+  const GROUPS = ['িী','ুূ','ইঈ','উঊ','নণ','সশষ','জয','তৎ','ংঙ','রড়','অআ'].map(g=>g.match(/ড়|./gu)||[...g]);
+  const ABC = [...'অআইঈউঊঋএঐওঔকখগঘঙচছজঝঞটঠডঢণতথদধনপফবভমযরলশষসহৎংঃঁািীুূৃেৈোৌ়্'];
+  function suggest(w){
+    const found = new Set(), tried = new Set([w]);
+    const add = v => { if(!tried.has(v)){ tried.add(v); if(has(norm(v))) found.add(norm(v)); } };
+    const swaps = v => { for(let i=0;i<v.length;i++) for(const g of GROUPS) for(const a of g) if(v.startsWith(a,i)) for(const b of g) if(a!==b) add(v.slice(0,i)+b+v.slice(i+a.length)); };
+    swaps(w);
+    for(let i=1;i<w.length;i++) if(w[i-1]==='য' && w[i]==='া') add(w.slice(0,i)+w.slice(i+1));
+    // most likely kinds of slip first; stop at the first kind that finds something
+    if(!found.size) for(let i=0;i<w.length;i++) if(w[i]==='\u09CD') add(w.slice(0,i)+w.slice(i+2));
+    if(!found.size && w.length<=14) for(let i=0;i<w.length;i++) for(const c of ABC) add(w.slice(0,i)+c+w.slice(i+1));
+    if(!found.size && w.length<=14) for(let i=0;i<=w.length;i++) for(const c of ABC) add(w.slice(0,i)+c+w.slice(i));
+    if(!found.size) for(let i=0;i<w.length;i++) add(w.slice(0,i)+w.slice(i+1));
+    return [...found].slice(0,2).join('/');
+  }
+  return {has, suggest};
+}
+// UI
+const $ = id => document.getElementById(id);
+let result = [], dict = null;
+const br = p => p.fix ? ' ('+p.fix+')' : '';
+let online = null; // the shared rules.txt, when hosted
+const stored = () => { try{ return JSON.parse(localStorage.getItem('houseRulesV2')); }catch(e){ return null; } };
+try{ const s = stored() ? stored().text : localStorage.getItem('houseRules'); if(s!==null) $('rules').value = s; }catch(e){}
+function save(){
+  try{ localStorage.setItem('houseRulesV2', JSON.stringify({text:$('rules').value, base:online})); $('msg').textContent = 'এই ফোন/কম্পিউটারে সেভ হয়েছে ✓'; }
+  catch(e){ $('msg').textContent = 'সেভ করা যায়নি। তালিকাটি কপি করে রাখুন।'; }
+}
+$('rules').addEventListener('input', ()=>{ $('msg').textContent = 'সেভ করা হয়নি'; });
+function run(){
+  result = check($('text').value, parseRules($('rules').value), $('suffix').checked, $('usedict').checked ? dict : null);
+  const out = $('out'); out.textContent = ''; let n = 0, d = 0;
+  for(const p of result){
+    if(p.bad===undefined){ out.append(p.t); continue; }
+    p.dic ? d++ : n++;
+    const m = document.createElement('mark'); m.textContent = p.bad; if(p.dic) m.className = 'dic';
+    const f = document.createElement('span'); f.className='fix'; f.textContent = br(p);
+        out.append(m, f);
+  }
+  const bn = x => x.toLocaleString('bn-BD');
+  $('count').textContent = 'হাউজ স্টাইল (লাল): ' + bn(n) + 'টি · অভিধান (কমলা): ' + (dict && $('usedict').checked ? bn(d)+'টি' : $('usedict').checked ? 'লোড হচ্ছে…' : 'বন্ধ');
+}
+$('run').onclick = run;
+async function copy(s, btn){
+  const old = btn.textContent;
+  try{ await navigator.clipboard.writeText(s); btn.textContent='কপি হয়েছে ✓'; }
+  catch(e){ btn.textContent='কপি হয়নি, লেখা নির্বাচন করে কপি করুন'; }
+  setTimeout(()=>btn.textContent=old, 2000);
+}
+$('copyMarked').onclick = e => { run(); copy(result.map(p=>p.bad===undefined?p.t:p.bad+br(p)).join(''), e.target); };
+$('copyFixed').onclick = e => { run(); copy(result.map(p=>p.bad===undefined?p.t:p.dic?p.bad:p.fix).join(''), e.target); };
+$('save').onclick = () => { save(); run(); };
+$('shareLink').onclick = () => { save(); navigator.clipboard.writeText($('rules').value).catch(()=>{ $('msg').textContent = 'কপি হয়নি, “তালিকা কপি” চাপুন'; }); };
+$('copyRules').onclick = e => copy($('rules').value, e.target);
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    if(/\.docx$/i.test(f.name)) $('text').value = (await mammoth.extractRawText({arrayBuffer: await f.arrayBuffer()})).value;
+    else $('text').value = await f.text();
+    run();
+  }catch(err){ $('count').textContent = 'ফাইলটি পড়া যায়নি। লেখাটি কপি করে পেস্ট করুন।'; }
+};
+const ds = document.createElement('script');
+ds.src = 'dict.js';
+ds.onload = () => { dict = makeDict(window.BN_AFF, window.BN_DIC); run(); };
+ds.onerror = () => { $('usedict').checked = false; run(); $('count').textContent += ' (dict.js পাওয়া যায়নি)'; };
+document.body.append(ds);
+$('saveRules').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([$('rules').value], {type:'text/plain;charset=utf-8'}));
+  a.download = 'rules.txt'; a.click();
+};
+$('loadRules').onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  $('rules').value = await f.text(); save(); run();
+};
+run();
+// hosted copy: the shared rules.txt beside this page wins
+if(location.protocol.startsWith('http')){
+  fetch('rules.txt', {cache:'no-store'}).then(r => r.ok ? r.text() : Promise.reject()).then(t => {
+    online = t.replace(/\r/g,'');
+    const s = stored(), lines = x => (x||'').split('\n').map(l=>l.trim()).filter(Boolean);
+    // keep what was saved here, and still pick up changes made to the shared list
+    let text = online;
+    if(s && s.base === online) text = s.text;
+    else if(s){
+      const seen = new Set([...lines(s.base), ...lines(online)]);
+      const mine = lines(s.text).filter(l => !seen.has(l));
+      if(mine.length) text = online.trimEnd() + '\n' + mine.join('\n');
+    }
+    $('rules').value = text; run();
+    $('source').textContent = 'অনলাইন তালিকা (rules.txt) লোড হয়েছে। “সেভ করুন” শুধু এই ডিভাইসে রাখে; সবাই পাবে GitHub-এ আপডেট করলে।';
+  }).catch(()=>{});
+}
+</script>
+</body>
+</html>
