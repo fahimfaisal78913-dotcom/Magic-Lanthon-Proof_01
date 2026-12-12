@@ -25,7 +25,7 @@ button{font:inherit;border:1px solid var(--acc);background:transparent;color:var
 button.main{background:var(--acc);color:var(--bg)}
 .row{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0;align-items:center}
 </style>
-<h2>১. আপনার লেখা</h2>
+<h2>আপনার লেখা</h2>
 <textarea id="text" rows="8" placeholder="এখানে লেখা পেস্ট করুন…"></textarea>
 <div class="row"><label>অথবা ফাইল (.docx / .pdf / .txt): <input type="file" id="file" accept=".docx,.pdf,.txt"></label></div>
 <div class="row"><label>লেখার ধরন: <select id="enc" style="font:inherit"><option value="auto">AUTO</option><option value="bijoy">বিজয়</option><option value="unicode">ইউনিকোড</option></select></label></div>
@@ -39,14 +39,14 @@ mark.ctx{background:transparent;color:inherit;border-bottom:3px dotted #7a4fd0}
 mark.dic{background:transparent;color:inherit;border-bottom:3px solid #e08a1e}
 .fix{color:var(--good);font-weight:600}
 </style>
-<h2>২. ফলাফল</h2>
+<h2>ফলাফল</h2>
 <p id="count" role="status"></p>
 <div id="out"></div>
 <p>প্রদত্ত লেখা শুধুমাত্র হাউজ স্টাইলের আদলে স্বয়ংক্রিয়ভাবে সংশোধন হয়।</p>
 <p>বিজয়ের লেখা দিলে কপিও বিজয়ে হবে।</p>
 <div class="row"><button id="copyMarked">চিহ্নিত লেখা কপি</button><button id="copyFixed">সংশোধিত লেখা কপি</button></div>
 
-<h2>৩. হাউজ স্টাইলের বানান-তালিকা</h2>
+<h2>হাউজ স্টাইলের বানান-তালিকা</h2>
 <p>প্রতি লাইনে শুধু <b>সঠিক বানান</b> লিখুন। নিচের শব্দগুলো <b>নমুনা</b>।</p>
 <p>একেবারে আলাদা ভুলের জন্য: <b>ভুল = সঠিক</b>।</p>
 <p>কোনো শুদ্ধ শব্দ ভুল করে চিহ্নিত হলে সেটি তালিকায় আলাদা লাইনে লিখে সেভ করুন।</p>
